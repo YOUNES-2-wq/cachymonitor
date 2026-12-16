@@ -90,7 +90,11 @@ compagnon, distincte du jeu, qui réunit dans une seule interface visuelle :
 - avec **22 thèmes**, sombres et clairs, ou en suivant automatiquement le bureau : Windows 11
   (reprend ta couleur d'accent), Claude (verre dépoli et fond animé), Synthwave, Cyberpunk,
   Dracula, Nord, Catppuccin et d'autres ;
-- un **mode compact** et le choix des cartes affichées (**Options > Apparence**).
+- un **mode compact** et le choix des cartes affichées (**Options > Apparence**) ;
+- des cartes en option, décochées par défaut (depuis la 1.9.0) : **charge de chaque cœur
+  CPU** (repère un jeu qui sature un seul cœur), débit **réseau** (cartes physiques
+  seulement) et une carte **par disque** (place utilisée, lecture/écriture, température
+  quand Windows la donne).
 
 Les briques existaient déjà (RivaTuner, PresentMon…), mais personne ne les avait
 assemblées en un **tableau de bord compagnon pensé pour le jeu**. C'est toute
@@ -240,6 +244,8 @@ python cachymonitor.py
 | GPU / VRAM     | NVML, `nvidia-smi`, puis capteurs Afterburner               |
 | FPS / session  | **PresentMon** ; **RivaTuner (RTSS)** en secours, relevé toutes les 100 ms |
 | Manettes       | HID brut *(Sony)*, XInput *(Xbox)*                          |
+| Disques        | pilote de stockage Windows (modèle, température), psutil (débits) |
+| Réseau         | `GetIfTable2`, cartes physiques seulement                   |
 
 > Pourquoi 100 ms : les « lows » ont besoin de beaucoup de points. À une mesure par
 > seconde, le 0.1 % low serait calculé sur 60 valeurs par minute et ne voudrait plus

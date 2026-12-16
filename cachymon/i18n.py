@@ -209,6 +209,22 @@ TRANSLATIONS = {
         "Updated every {ms} ms": "Mise à jour toutes les {ms} ms",
         "GPU unavailable": "GPU indisponible",
         "GiB": "Gio",
+        # Disques
+        "Disks": "Disques",
+        "Disk": "Disque",
+        "Not mounted": "Non monté",
+        "Disconnected": "Déconnecté",
+        "R {r} · W {w} MB/s": "L {r} · É {w} Mo/s",
+        # Réseau et cœurs
+        "Network": "Réseau",
+        "NETWORK": "RÉSEAU",
+        "Download": "Réception",
+        "Upload": "Envoi",
+        "KB/s": "Ko/s",
+        "MB/s": "Mo/s",
+        "CPU cores": "Cœurs CPU",
+        "CPU CORES": "CŒURS CPU",
+        "{n} threads": "{n} threads",
         # Manettes
         "CONTROLLER": "MANETTE",
         "No controller detected": "Aucune manette détectée",

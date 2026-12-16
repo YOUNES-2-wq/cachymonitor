@@ -12,7 +12,7 @@ Windows la lit).
 Le reste vit dans `cachymon/` : `config` (constantes, `APP_ROOT`), `i18n` (TRANSLATIONS,
 `tr`), `theme`, `sensors` (CPU, RAM, GPU), `controllers` (XInput + HID), `winshm` (mémoire
 partagée Afterburner/RTSS), `winapi` (liaisons ctypes), `pawnio`, `elevation`, `game`
-(statistiques + goulot), `game_windows` (RTSS, PresentMon), `sampler`, `widgets`, `titlebar`, `debug`, `updater` + `updatebar`
+(statistiques + goulot), `game_windows` (RTSS, PresentMon), `disks`, `network`, `sampler`, `widgets`, `titlebar`, `debug`, `updater` + `updatebar`
 (mise à jour intégrée, voir plus bas).
 Pièges : une globale réécrite (`global X`) doit rester dans le module qui la définit, et
 `PRESENTMON_STATE` se lit par `presentmon_state()` (dans `game_windows`), jamais par
@@ -47,8 +47,8 @@ Younes (GitHub `YOUNES-2-wq`) : gamer, **pas développeur**. Toujours répondre
 **en français**, expliquer simplement, demander avant les actions publiques.
 
 ## Distribution
-- **winget** `YOUNES-2-wq.CachyMonitor` — **1.7.1 fusionnée** (#485890, 21/11/2026) ; **1.8.0 soumise** le
-  25/11/2026 : [#489236](https://github.com/microsoft/winget-pkgs/pull/489236), en attente (deux installateurs,
+- **winget** `YOUNES-2-wq.CachyMonitor` — **1.7.1 fusionnée** (#485890, 21/11/2026) ; **1.8.0 fusionnée** le
+  25/11/2026 : [#489236](https://github.com/microsoft/winget-pkgs/pull/489236) (deux installateurs,
   `Scope: user` et `Scope: machine` avec `/ALLUSERS`). Manifestes dans `packaging/winget/manifests`,
   procédure dans `packaging/winget/README.md`. Pour la version suivante : PARTIR du manifeste
   publié (`gh api repos/microsoft/winget-pkgs/contents/manifests/y/YOUNES-2-wq/CachyMonitor/<v>/...`),
@@ -300,6 +300,34 @@ Younes, `python` n'est que l'alias du Microsoft Store : le vrai est `py`. Avant 
 - Jamais testé de bout en bout (rien à installer tant que la 1.7.1 n'existe pas) : à faire
   à la première release qui l'inclut, depuis une 1.7.0 installée... qui n'a PAS la barre :
   tester d'abord 1.7.1 -> 1.7.2.
+
+## Cartes Cœurs CPU, Réseau, Disques (1.9.0, portées de la Linux 1.7.0 le 16/12/2026)
+- Toutes **décochées par défaut** (`OFF_BY_DEFAULT`, `card_default()`, choix de Younes : la
+  fenêtre ne change pas à la mise à jour). Cases dans Options > Apparence : ligne Cartes
+  (`CARD_LABELS`) et ligne Disques (une case par disque, clé `show_disk_<modèle_série>`).
+- `cachymon/disks.py` : DeviceIoControl **sans droits admin**, disque ouvert avec l'accès 0
+  (rien n'est lu sur le disque). Liste au démarrage seulement (`list_disks`, disques de
+  taille 0 écartés : lecteur de cartes vide). Lettre -> disque par
+  IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS ; débits par `psutil.disk_io_counters(perdisk=True)` ;
+  température par StorageDeviceTemperatureProperty (NVMe oui ; SATA et boîtier USB JMicron
+  non, sans admin, sur le PC de Younes).
+- Pièges corrigés après revue : Windows **redonne le numéro PhysicalDriveN** d'un disque
+  débranché au suivant -> identité (modèle|série, `identity()`) vérifiée à chaque relevé,
+  sinon « Déconnecté » (`_ioctl` rend False = disque introuvable, None = pas de réponse
+  cette fois : dernier état gardé). Place relue toutes les 10 s (`SLOW_EVERY`) ;
+  température **seulement sur les NVMe** (BusType 17 : un disque dur en veille ne doit
+  pas être réveillé). « Non monté » = branché mais sans lettre (le disque Linux de Younes).
+- Le Sampler appelle `DiskReader.poll()` : la lecture se fait dans un thread `daemon` à
+  part, un disque lent ne fige que les cartes disque (relevé avec un tour de retard).
+- Laissé (revue 2, règle d'arrêt) : `list_disks()` tourne au démarrage dans le thread de
+  la fenêtre (25 ms chez Younes) ; un disque qui bloquerait retarderait l'ouverture.
+- `cachymon/network.py` : `GetIfTable2`, carte gardée si matériel + connecteur et **pas
+  filtre** (les filtres WFP/QoS répètent les compteurs de la carte) ; écart calculé carte
+  par carte (une clé Wi-Fi branchée en cours de route ne fait pas de faux pic).
+- Le Sampler ne lit que les disques et le réseau **cochés** (`MainWindow._sync_sampler`).
+- Testé sur le PC de Younes (Ethernet, NVMe + SATA + USB) ; non testé : Wi-Fi, espaces
+  de stockage, BitLocker. Toutes les cartes cochées = fenêtre trop haute : accepté par
+  Younes pour la 1.9.0, à résoudre à la version suivante.
 
 ## Reste à faire
 - Faux positifs antivirus : Windows Defender a retiré CachyMonitor de sa liste (confirmé par Younes le 2026-11-14). Le signalement WDSI est clos.

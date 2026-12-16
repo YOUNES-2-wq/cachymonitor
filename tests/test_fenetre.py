@@ -26,6 +26,10 @@ def fenetre(tmp_path_factory):
     # Réglages dans un fichier à part : jamais ceux du registre.
     ini = str(tmp_path_factory.mktemp("reglages") / "test.ini")
     mp.setattr(cachymonitor, "app_settings", lambda: QSettings(ini, QSettings.IniFormat))
+    # Deux faux disques : la fenêtre ne dépend pas de ceux du PC de test.
+    mp.setattr(cachymonitor, "list_disks", lambda: [
+        {"dev": 1, "key": "SSD_A_1", "name": "SSD A", "size": "1 TB", "ident": "SSD A|1"},
+        {"dev": 3, "key": "SSD_B", "name": "SSD B", "size": "512 GB", "ident": "SSD B|"}])
     win = cachymonitor.MainWindow()
     yield win
     win.update_bar.cancel()
@@ -147,3 +151,45 @@ def test_la_fenetre_reprend_sa_taille_apres_les_options(fenetre):
     attendre()
     assert fenetre.height() == depart
     fenetre.hide()
+
+
+def test_nouvelles_cartes_decochees_par_defaut():
+    # La fenêtre d'un utilisateur ne change pas à la mise à jour.
+    import cachymonitor
+    for key in ("cores", "network", "disk_SSD_A_1", "disk_SSD_B"):
+        assert not cachymonitor.card_default(key), key
+    assert cachymonitor.card_default("cpu")
+
+
+def test_cartes_disques_reseau_et_coeurs(fenetre):
+    fenetre.compact.setChecked(False)
+    for key in ("cores", "network", "disk_SSD_A_1", "disk_SSD_B"):
+        fenetre.card_boxes[key].setChecked(True)
+    # Le thread de mesure ne lit que les disques cochés, et le réseau s'il est coché.
+    assert [d["dev"] for d in fenetre.sampler.disks.disks] == [1, 3] and fenetre.sampler.read_net
+    releve = _releve(None)
+    releve.update({
+        "cpu_cores": [10.0, 90.0, 99.0, 0.0],
+        "net_down": 2_500_000.0, "net_up": 12_000.0, "net_ifaces": ["Ethernet"],
+        "disks": {1: {"read": 3e6, "write": None, "temp": 41.0, "used": 400 * 2**30,
+                      "total": 1000 * 2**30, "mounts": ["C"], "present": True},
+                  3: {"read": None, "write": None, "temp": None, "used": 0, "total": 0,
+                      "mounts": [], "present": True}}})
+    fenetre.on_sample(releve)
+    a = fenetre.disk_cards["disk_SSD_A_1"].gauge
+    assert a.big == "40%" and "41°C" in a.sub and "3.0" in a.sub
+    assert fenetre.disk_cards["disk_SSD_B"].gauge.big == "—"       # aucune lettre
+    assert fenetre.network.down.value.text().startswith("2.5")
+    assert fenetre.cores.hw.text().startswith("4")
+    # Mode compact : le nom du disque reste visible (toutes les cartes s'appellent « Disque »).
+    fenetre.compact.setChecked(True)
+    assert not fenetre.disk_cards["disk_SSD_A_1"].hw.isHidden()
+    assert fenetre.cpu.hw.isHidden()
+    fenetre.compact.setChecked(False)
+    fenetre.on_sample({**releve, "disks": {1: {"present": False}}})
+    from cachymon.i18n import tr
+    assert fenetre.disk_cards["disk_SSD_A_1"].gauge.sub == tr("Disconnected")
+    fenetre.card_boxes["disk_SSD_B"].setChecked(False)
+    fenetre.card_boxes["network"].setChecked(False)
+    assert [d["dev"] for d in fenetre.sampler.disks.disks] == [1] and not fenetre.sampler.read_net
+    assert fenetre.disk_cards["disk_SSD_B"].isHidden()

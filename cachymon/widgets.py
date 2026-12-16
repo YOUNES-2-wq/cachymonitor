@@ -79,10 +79,11 @@ class HudFrame(QFrame):
 class Sparkline(QWidget):
     """Courbe d'historique remplie. max_value=None => échelle auto."""
 
-    def __init__(self, role, max_value=100.0):
+    def __init__(self, role, max_value=100.0, min_scale=0.0):
         super().__init__()
         self.role = role
         self.max_value = max_value
+        self.min_scale = min_scale   # échelle auto : plafond minimal (le bruit reste plat)
         self.data = deque(maxlen=HISTORY)
         self.setMinimumHeight(54)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
@@ -107,7 +108,7 @@ class Sparkline(QWidget):
         if self.max_value is not None:
             vmax = self.max_value
         else:
-            vmax = max(valid) * 1.15 or 1.0
+            vmax = max(max(valid) * 1.15, self.min_scale) or 1.0
 
         n = len(vals)
         step = w / max(1, n - 1)
@@ -389,10 +390,12 @@ class CircularGauge(QWidget):
 class GaugeCard(HudFrame):
     """Carte contenant un titre et une jauge circulaire."""
 
-    def __init__(self, title, role):
+    def __init__(self, title, role, fill_alert=None):
         super().__init__()
         self.setObjectName("card")
         self.role = role
+        # Anneau orange/rouge quand c'est presque plein (mémoire, disque).
+        self.fill_alert = role in ("ram", "vram") if fill_alert is None else fill_alert
         self.accent_role = role
         lay = QVBoxLayout(self)
         lay.setContentsMargins(12, 12, 12, 12)
@@ -426,10 +429,10 @@ class GaugeCard(HudFrame):
 
     def _arc_role(self, percent, sub_role):
         """Couleur de l'anneau : celle de la carte, sauf alerte. Une température
-        orange/rouge (sub_role) ou une mémoire presque pleine (RAM, VRAM) la change."""
+        orange/rouge (sub_role) ou une mémoire, un disque presque plein la change."""
         if sub_role in ("warn", "bad"):
             return sub_role
-        if self.role in ("ram", "vram"):
+        if self.fill_alert:
             if percent >= 95:
                 return "bad"
             if percent >= 85:
@@ -811,3 +814,148 @@ class ControllerPanel(HudFrame):
         self.dot.setStyleSheet(f"color:{col('cpu')}; font-size:12px;")
         for row in self.rows:
             row.retheme()
+
+
+def rate_text(bps):
+    """Débit lisible : Ko/s sous 1 Mo/s, Mo/s au-dessus (base 1000, comme les navigateurs)."""
+    if bps is None:
+        return "—"
+    if bps < 1e6:
+        return f"{bps / 1e3:.0f} {tr('KB/s')}"
+    return f"{bps / 1e6:.1f} {tr('MB/s')}"
+
+
+class _TitledPanel(HudFrame):
+    """Carte pleine largeur : point de couleur + titre, contenu en dessous."""
+
+    def __init__(self, title_key, role):
+        super().__init__()
+        self.setObjectName("card")
+        self.role = role
+        self._title_key = title_key
+        self.lay = QVBoxLayout(self)
+        self.lay.setContentsMargins(16, 12, 16, 12)
+        self.lay.setSpacing(8)
+        top = QHBoxLayout()
+        self.dot = QLabel("●")
+        self.title = QLabel(tr(title_key))
+        self.title.setObjectName("cardTitle")
+        self.hw = QLabel("")
+        self.hw.setObjectName("cardSub")
+        top.addWidget(self.dot)
+        top.addWidget(self.title)
+        top.addStretch()
+        top.addWidget(self.hw)
+        self.lay.addLayout(top)
+
+    def retext(self):
+        self.title.setText(tr(self._title_key))
+
+    def retheme(self):
+        self.dot.setStyleSheet(f"color:{col(self.role)}; font-size:12px;")
+
+
+class NetworkPanel(_TitledPanel):
+    """Débit réseau : réception, envoi et courbe de réception (échelle auto)."""
+
+    def __init__(self):
+        super().__init__("NETWORK", "gpu")
+        row = QHBoxLayout()
+        self.down = StatBox(tr("Download"), role="gpu")
+        self.up = StatBox(tr("Upload"), role="cpu")
+        row.addLayout(self.down)
+        row.addLayout(self.up)
+        self.lay.addLayout(row)
+        # Plancher de 1 Mo/s : sans lui, le bruit de fond (quelques Ko/s) ferait des vagues.
+        self.trend = Sparkline("gpu", max_value=None, min_scale=1e6)
+        self.trend.setMinimumHeight(28)
+        self.trend.setMaximumHeight(40)
+        self.lay.addWidget(self.trend)
+        self.retheme()
+
+    def update_net(self, down, up, ifaces):
+        self.down.set(rate_text(down))
+        self.up.set(rate_text(up))
+        self.hw.setText(", ".join(ifaces))
+        self.trend.push(down or 0.0)
+
+    def set_compact(self, on):
+        self.trend.setVisible(not on)
+
+    def retext(self):
+        super().retext()
+        self.down.cap.setText(tr("Download"))
+        self.up.cap.setText(tr("Upload"))
+
+    def retheme(self):
+        super().retheme()
+        self.down.retheme()
+        self.up.retheme()
+        self.trend.update()
+
+
+class CoreBars(QWidget):
+    """Une barre verticale par cœur logique, pourcentage et numéro dessous."""
+
+    def __init__(self):
+        super().__init__()
+        self.values = []
+        self.setMinimumHeight(90)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+
+    def set(self, values):
+        self.values = list(values)
+        self.update()
+
+    def paintEvent(self, _):
+        n = len(self.values)
+        if not n:
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        w, h = self.width(), self.height()
+        slot = w / n
+        bar_w = max(3.0, min(22.0, slot * 0.6))
+        label_h = 15 if slot >= 22 else 0   # trop de cœurs : pas de chiffres, juste les barres
+        top, bottom = 2, h - 2 - 2 * label_h
+        font = p.font()
+        font.setPixelSize(10)
+        p.setFont(font)
+        for i, v in enumerate(self.values):
+            v = max(0.0, min(100.0, v or 0.0))
+            x = i * slot + (slot - bar_w) / 2
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(col("ring")))
+            p.drawRoundedRect(QRectF(x, top, bar_w, bottom - top), 3, 3)
+            fill_h = (bottom - top) * v / 100
+            role = "bad" if v >= 95 else "warn" if v >= 85 else "cpu"
+            p.setBrush(QColor(col(role)))
+            p.drawRoundedRect(QRectF(x, bottom - fill_h, bar_w, fill_h), 3, 3)
+            if label_h:
+                p.setPen(QColor(col("text")))
+                p.drawText(QRectF(i * slot, bottom, slot, label_h), Qt.AlignCenter, f"{v:.0f}")
+                p.setPen(QColor(col("muted")))
+                p.drawText(QRectF(i * slot, bottom + label_h, slot, label_h), Qt.AlignCenter, str(i))
+        p.end()
+
+
+class CoresPanel(_TitledPanel):
+    """Charge de chaque cœur : montre un jeu qui sature un seul cœur, ce que la
+    moyenne CPU cache."""
+
+    def __init__(self):
+        super().__init__("CPU CORES", "cpu")
+        self.bars = CoreBars()
+        self.lay.addWidget(self.bars)
+        self.retheme()
+
+    def update_cores(self, values):
+        self.bars.set(values)
+        self.hw.setText(tr("{n} threads").format(n=len(values)))
+
+    def set_compact(self, on):
+        self.bars.setMinimumHeight(60 if on else 90)
+
+    def retheme(self):
+        super().retheme()
+        self.bars.update()

@@ -4,7 +4,9 @@ from PySide6.QtCore import QThread, Signal
 from .config import DEFAULT_INTERVAL_MS
 from .debug import debug_exc
 from .controllers import read_controllers
+from .disks import DiskReader
 from .game_windows import WindowsGameReader
+from .network import NetReader
 from .sensors import make_cpu_reader, read_gpu, read_ram
 
 
@@ -22,6 +24,10 @@ class Sampler(QThread):
         self.interval_ms = DEFAULT_INTERVAL_MS
         self._cpu = make_cpu_reader()
         self._game = WindowsGameReader()
+        # Disques à lire : remplacés par la fenêtre selon les cartes cochées.
+        self.disks = DiskReader()
+        self._net = NetReader()
+        self.read_net = False        # carte Réseau cochée
 
     def run(self):
         self._game.start()
@@ -36,6 +42,19 @@ class Sampler(QThread):
                 debug_exc("manettes")
                 data["controllers"] = []   # une manette exotique ne doit pas tout bloquer
 
+            # Un disque débranché ou une carte réseau exotique ne doit pas figer les mesures.
+            try:
+                data["disks"] = self.disks.poll()
+            except Exception:
+                debug_exc("disques")
+                data["disks"] = {}
+            if self.read_net:
+                try:
+                    data.update(self._net.sample())
+                except Exception:
+                    debug_exc("réseau")
+            else:
+                self._net = NetReader()   # recochée : repart sans vieil écart
             game = self._game.sample()
             if game is not None:
                 # Ni RTSS ni PresentMon ne donnent les charges CPU/GPU : les

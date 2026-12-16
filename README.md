@@ -72,7 +72,10 @@ It is a companion window, separate from the game, that brings together in one in
 - **22 themes**, dark and light, or following your desktop automatically: Windows 11 (uses
   your accent colour), Claude (frosted glass with an animated background), Synthwave,
   Cyberpunk, Dracula, Nord, Catppuccin and more;
-- a **compact mode** and the choice of the cards to show (**Options > Appearance**).
+- a **compact mode** and the choice of the cards to show (**Options > Appearance**);
+- optional cards, off by default (since 1.9.0): **per-core CPU load** (spots a game that
+  maxes out a single core), **network** throughput (physical adapters only) and one card
+  **per disk** (space used, read/write speed, temperature when Windows reports it).
 
 The building blocks already existed (RivaTuner, PresentMon...), but as far as I
 know nobody had put them together into a **companion dashboard built for gaming**. That's
@@ -216,6 +219,8 @@ python cachymonitor.py
 | GPU / VRAM      | NVML, `nvidia-smi`, then Afterburner sensors                |
 | FPS / session   | **PresentMon**; **RivaTuner (RTSS)** as a fallback, sampled every 100 ms |
 | Controllers     | raw HID *(Sony)*, XInput *(Xbox)*                           |
+| Disks           | Windows storage driver (model, temperature), psutil (speed) |
+| Network         | `GetIfTable2`, physical adapters only                       |
 
 > Why 100 ms: the "lows" need a lot of data points. At one sample per second, the
 > 0.1% low would be computed from 60 values per minute and would be meaningless.
