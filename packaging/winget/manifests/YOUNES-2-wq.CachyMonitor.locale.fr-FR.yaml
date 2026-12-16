@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: YOUNES-2-wq.CachyMonitor
-PackageVersion: 1.8.0
+PackageVersion: 1.9.0
 PackageLocale: fr-FR
 Publisher: YOUNES-2-wq
 PublisherUrl: https://github.com/YOUNES-2-wq
@@ -36,13 +36,13 @@ Tags:
 - system-monitor
 - temperature
 ReleaseNotes: |-
-  CachyMonitor 1.8.0 : nouvelle apparence (Windows)
-  - 22 thèmes, sombres et clairs : Windows 11 (reprend la couleur d'accent), Claude (verre dépoli et fond animé), Noir (OLED), Nord, Dracula, Catppuccin, Tokyo Night, Synthwave, Cyberpunk et d'autres. La barre de titre suit le thème.
-  - Réglages du thème Claude : intensité du verre, couleur d'accent, fond animé, fond calme pendant un jeu. Le fond animé consomme un peu de processeur hors jeu et peut être décoché.
-  - Jauges animées, anneau orange ou rouge en alerte, FPS en grand, bandes de couleur sur le graphe de frametime.
-  - Mode compact et choix des cartes affichées (Options > Apparence).
-  - Nouvelle icône.
-ReleaseNotesUrl: https://github.com/YOUNES-2-wq/cachymonitor/releases/tag/v1.8.0
+  CachyMonitor 1.9.0 : trois nouvelles cartes en option (Windows)
+  - Toutes décochées par défaut : la fenêtre ne change pas après la mise à jour. À cocher dans Options > Apparence.
+  - Cœurs CPU : une barre par thread, orange dès 85 %, rouge dès 95 %. Montre un jeu qui sature un seul cœur.
+  - Réseau : débit de réception et d'envoi avec une courbe, cartes physiques seulement (Ethernet, Wi-Fi).
+  - Disques : une case par disque ; place utilisée, lecture/écriture et température des NVMe.
+  - Tout est lu sans droits administrateur ; seules les cartes cochées sont mesurées.
+ReleaseNotesUrl: https://github.com/YOUNES-2-wq/cachymonitor/releases/tag/v1.9.0
 InstallationNotes: |-
   Notes importantes après l'installation :
   - Si vous avez activé l'option « Allow PresentMon » lors de l'installation, veuillez fermer votre session Windows et vous reconnecter une fois pour appliquer les droits du groupe « Performance Log Users ».

@@ -48,7 +48,8 @@ Younes (GitHub `YOUNES-2-wq`) : gamer, **pas développeur**. Toujours répondre
 
 ## Distribution
 - **winget** `YOUNES-2-wq.CachyMonitor` — **1.7.1 fusionnée** (#485890, 21/11/2026) ; **1.8.0 fusionnée** le
-  25/11/2026 : [#489236](https://github.com/microsoft/winget-pkgs/pull/489236) (deux installateurs,
+  25/11/2026 : [#489236](https://github.com/microsoft/winget-pkgs/pull/489236) ; **1.9.0 soumise** le 16/12/2026 :
+  [#508255](https://github.com/microsoft/winget-pkgs/pull/508255), en attente (deux installateurs,
   `Scope: user` et `Scope: machine` avec `/ALLUSERS`). Manifestes dans `packaging/winget/manifests`,
   procédure dans `packaging/winget/README.md`. Pour la version suivante : PARTIR du manifeste
   publié (`gh api repos/microsoft/winget-pkgs/contents/manifests/y/YOUNES-2-wq/CachyMonitor/<v>/...`),
@@ -302,6 +303,8 @@ Younes, `python` n'est que l'alias du Microsoft Store : le vrai est `py`. Avant 
   tester d'abord 1.7.1 -> 1.7.2.
 
 ## Cartes Cœurs CPU, Réseau, Disques (1.9.0, portées de la Linux 1.7.0 le 16/12/2026)
+- Release v1.9.0 publiée le 16/12/2026 (SHA256 905118E6...65E8C4). **Barre de mise à jour
+  testée de bout en bout pour la première fois** : 1.8.0 installée -> 1.9.0, réussi chez Younes.
 - Toutes **décochées par défaut** (`OFF_BY_DEFAULT`, `card_default()`, choix de Younes : la
   fenêtre ne change pas à la mise à jour). Cases dans Options > Apparence : ligne Cartes
   (`CARD_LABELS`) et ligne Disques (une case par disque, clé `show_disk_<modèle_série>`).
