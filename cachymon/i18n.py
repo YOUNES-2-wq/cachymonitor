@@ -49,7 +49,6 @@ TRANSLATIONS = {
         "Amber": "Ambre",
         "Rose": "Rose",
         "Animated background (Claude theme)": "Fond animé (thème Claude)",
-        "Compact mode": "Mode compact",
         "Cards": "Cartes",
         "Appearance": "Apparence",
         "Controllers": "Manettes",

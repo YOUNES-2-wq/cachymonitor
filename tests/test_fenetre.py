@@ -83,14 +83,7 @@ def test_chaque_theme_avec_et_sans_jeu(fenetre):
             assert fenetre.grab().toImage().pixelColor(2, 2).alpha() == 255, mode
 
 
-def test_mode_compact_et_choix_des_cartes(fenetre):
-    fenetre.compact.setChecked(True)
-    fenetre.on_sample(_releve(_jeu()))
-    assert fenetre.game.ft_graph.isHidden() and fenetre.controllers.isHidden()
-    assert fenetre.game.status.isHidden()
-    fenetre.on_sample(_releve(None))
-    assert not fenetre.game.status.isHidden()      # aucun jeu : on dit pourquoi
-    fenetre.compact.setChecked(False)
+def test_choix_des_cartes(fenetre):
     assert not fenetre.game.ft_graph.isHidden() and not fenetre.controllers.isHidden()
     for box in fenetre.card_boxes.values():
         box.setChecked(False)
@@ -127,7 +120,6 @@ def test_la_fenetre_reprend_sa_taille_apres_les_options(fenetre):
             QApplication.processEvents()
 
     fenetre.opt_button.setChecked(False)
-    fenetre.compact.setChecked(False)
     fenetre.show()
     attendre()
     fenetre.resize(560, fenetre.minimumSizeHint().height() + 10)
@@ -137,20 +129,31 @@ def test_la_fenetre_reprend_sa_taille_apres_les_options(fenetre):
     fenetre.look_button.setChecked(True)
     attendre()
     assert fenetre.height() > depart
-    fenetre.compact.setChecked(True)
-    attendre()
     fenetre.look_button.setChecked(False)
-    fenetre.opt_button.setChecked(False)
-    attendre()
-    assert fenetre.height() == fenetre.minimumSizeHint().height() < depart
-    fenetre.opt_button.setChecked(True)
-    attendre()
-    fenetre.compact.setChecked(False)
-    attendre()
     fenetre.opt_button.setChecked(False)
     attendre()
     assert fenetre.height() == depart
     fenetre.hide()
+
+
+def test_ancien_mode_compact_revient_a_la_taille_normale(fenetre):
+    """Mode retiré après la 1.9.0 : sa petite fenêtre enregistrée ne doit pas rester."""
+    import cachymonitor
+    s = cachymonitor.app_settings()
+    fenetre.resize(440, 500)
+    s.setValue("geometry", fenetre.saveGeometry())
+    s.setValue("base_height", 500)
+    s.setValue("compact", True)
+    fenetre._load_settings()
+    mini = fenetre.minimumSizeHint()      # les polices du mode hors écran peuvent l'élargir
+    assert fenetre._base_height == 720 and fenetre.height() >= 720
+    assert fenetre.width() == max(560, mini.width())
+    zone = fenetre.screen().availableGeometry()      # recentrée : le haut reste visible
+    place = fenetre.geometry()       # sans la bordure (2 px de plus en mode hors écran)
+    assert place.x() >= zone.x() and place.y() >= zone.y()
+    assert not fenetre.game.ft_graph.isHidden() and not fenetre.controllers.isHidden()
+    fenetre._save_settings()
+    assert not s.contains("compact")
 
 
 def test_nouvelles_cartes_decochees_par_defaut():
@@ -162,7 +165,6 @@ def test_nouvelles_cartes_decochees_par_defaut():
 
 
 def test_cartes_disques_reseau_et_coeurs(fenetre):
-    fenetre.compact.setChecked(False)
     for key in ("cores", "network", "disk_SSD_A_1", "disk_SSD_B"):
         fenetre.card_boxes[key].setChecked(True)
     # Le thread de mesure ne lit que les disques cochés, et le réseau s'il est coché.
@@ -181,11 +183,7 @@ def test_cartes_disques_reseau_et_coeurs(fenetre):
     assert fenetre.disk_cards["disk_SSD_B"].gauge.big == "—"       # aucune lettre
     assert fenetre.network.down.value.text().startswith("2.5")
     assert fenetre.cores.hw.text().startswith("4")
-    # Mode compact : le nom du disque reste visible (toutes les cartes s'appellent « Disque »).
-    fenetre.compact.setChecked(True)
-    assert not fenetre.disk_cards["disk_SSD_A_1"].hw.isHidden()
-    assert fenetre.cpu.hw.isHidden()
-    fenetre.compact.setChecked(False)
+    assert not fenetre.disk_cards["disk_SSD_A_1"].hw.isHidden()   # toutes titrées « Disque »
     fenetre.on_sample({**releve, "disks": {1: {"present": False}}})
     from cachymon.i18n import tr
     assert fenetre.disk_cards["disk_SSD_A_1"].gauge.sub == tr("Disconnected")

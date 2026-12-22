@@ -444,13 +444,6 @@ class GaugeCard(HudFrame):
         self.gauge.set(percent, big, sub, sub_role, self._arc_role(percent, sub_role))
         self.trend.push(percent)
 
-    def set_compact(self, on):
-        """Mode compact : ni nom du matériel ni courbe de tendance, jauge réduite."""
-        self.hw.setVisible(not on)
-        self.trend.setVisible(not on)
-        side = 110 if on else 150
-        self.gauge.setMinimumSize(side, side)
-
     def retheme(self):
         """Réapplique les couleurs posées en ligne (le QSS global ne les couvre pas)."""
         self.dot.setStyleSheet(f"color:{col(self.role)}; font-size:12px;")
@@ -557,26 +550,11 @@ class GamePanel(HudFrame):
         self.status.setObjectName("cardSub")
         self.status.setAlignment(Qt.AlignCenter)
         self.idle = True     # aucun jeu détecté : le statut est un texte fixe
-        self._compact = False
-        self._live = False
         self.status.setWordWrap(True)
         lay.addWidget(self.status)
 
         self._refresh_idle()
         self.retheme()
-
-    def set_compact(self, on):
-        """Mode compact : on garde les chiffres, sans graphe ni goulot. Le statut ne
-        disparaît que pendant une session en direct (voir _show_status)."""
-        self._compact = on
-        self.ft_graph.setVisible(not on)
-        self.bottle.setVisible(not on)
-        self._show_status()
-
-    def _show_status(self):
-        """En compact, le statut reste quand les chiffres ne sont pas en direct :
-        session terminée, aucun jeu, ou mesure refusée."""
-        self.status.setVisible(not (self._compact and self._live))
 
     def retext(self):
         """Repose les libellés fixes après un changement de langue. Le reste
@@ -624,14 +602,10 @@ class GamePanel(HudFrame):
         self.bottle.setText("")
         self.ft_graph.set_data([])
         self.idle = True
-        self._live = False
         self._refresh_idle()
-        self._show_status()
 
     def update_game(self, g, target):
         self.idle = False
-        self._live = bool(g["live"])
-        self._show_status()
         self.game.setText(g["name"])
 
         if g["live"] and g["fps"] is not None:
@@ -879,9 +853,6 @@ class NetworkPanel(_TitledPanel):
         self.hw.setText(", ".join(ifaces))
         self.trend.push(down or 0.0)
 
-    def set_compact(self, on):
-        self.trend.setVisible(not on)
-
     def retext(self):
         super().retext()
         self.down.cap.setText(tr("Download"))
@@ -952,9 +923,6 @@ class CoresPanel(_TitledPanel):
     def update_cores(self, values):
         self.bars.set(values)
         self.hw.setText(tr("{n} threads").format(n=len(values)))
-
-    def set_compact(self, on):
-        self.bars.setMinimumHeight(60 if on else 90)
 
     def retheme(self):
         super().retheme()

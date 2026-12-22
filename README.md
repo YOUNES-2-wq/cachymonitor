@@ -77,7 +77,7 @@ It is a companion window, separate from the game, that brings together in one in
 - **22 themes**, dark and light, or following your desktop automatically: Windows 11 (uses
   your accent colour), Claude (frosted glass with an animated background), Synthwave,
   Cyberpunk, Dracula, Nord, Catppuccin and more;
-- a **compact mode** and the choice of the cards to show (**Options > Appearance**);
+- the choice of the **cards to show** (**Options > Appearance**);
 - optional cards, off by default (since 1.9.0): **per-core CPU load** (spots a game that
   maxes out a single core), **network** throughput (physical adapters only) and one card
   **per disk** (space used, read/write speed, temperature when Windows reports it).

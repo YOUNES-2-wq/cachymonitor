@@ -95,7 +95,7 @@ compagnon, distincte du jeu, qui réunit dans une seule interface visuelle :
 - avec **22 thèmes**, sombres et clairs, ou en suivant automatiquement le bureau : Windows 11
   (reprend ta couleur d'accent), Claude (verre dépoli et fond animé), Synthwave, Cyberpunk,
   Dracula, Nord, Catppuccin et d'autres ;
-- un **mode compact** et le choix des cartes affichées (**Options > Apparence**) ;
+- le choix des **cartes affichées** (**Options > Apparence**) ;
 - des cartes en option, décochées par défaut (depuis la 1.9.0) : **charge de chaque cœur
   CPU** (repère un jeu qui sature un seul cœur), débit **réseau** (cartes physiques
   seulement) et une carte **par disque** (place utilisée, lecture/écriture, température

@@ -24,6 +24,12 @@ Pièges : une globale réécrite (`global X`) doit rester dans le module qui la 
 - Thème Claude en verre : la règle `QWidget { background: transparent }` impose les règles
   opaques `QDialog`, `QMenu`, `QToolTip`. Fenêtre transparente de Linux **non portée** (choix).
 - Réglages d'apparence repliés (bouton « Apparence ») pour limiter la hauteur de la fenêtre.
+- **Mode compact supprimé** le 22/12/2026 (choix de Younes : il cachait la carte manette et le
+  graphe, et on croyait la manette non reconnue). Ne pas le remettre. L'ancien réglage `compact`
+  est lu une fois (`_leave_compact_size` : taille normale, recentrée) puis effacé. Limite connue
+  (revue du 22/12/2026) : sur un petit écran (1080p à 125 %), la fenêtre par défaut (951 px de
+  haut au minimum) dépasse ; il faut décocher des cartes, à résoudre plus tard. Prochaine version winget : retirer
+  « mode compact » de la description française.
 - Reste : fenêtre plus haute que 1080 px avec les Options ouvertes (déjà vrai en 1.7.1) ;
   sans PawnIO ni Afterburner, en administrateur, le repli ACPI peut afficher une température
   CPU fausse (17 °C vu le 25/11/2026).
