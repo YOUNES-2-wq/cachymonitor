@@ -11,8 +11,9 @@ aussi ([#474985](https://github.com/microsoft/winget-pkgs/pull/474985)) ; la 1.5
 ([#480910](https://github.com/microsoft/winget-pkgs/pull/480910)) aussi ; la 1.7.0
 ([#483266](https://github.com/microsoft/winget-pkgs/pull/483266)) aussi ; la 1.7.1
 ([#485890](https://github.com/microsoft/winget-pkgs/pull/485890)) aussi ; la 1.8.0
-([#489236](https://github.com/microsoft/winget-pkgs/pull/489236)) aussi ; la 1.9.0 est soumise dans
-[microsoft/winget-pkgs#508255](https://github.com/microsoft/winget-pkgs/pull/508255).
+([#489236](https://github.com/microsoft/winget-pkgs/pull/489236)) aussi ; la 1.9.0
+([#508255](https://github.com/microsoft/winget-pkgs/pull/508255)) aussi ; la 1.9.1 est soumise dans
+[microsoft/winget-pkgs#514708](https://github.com/microsoft/winget-pkgs/pull/514708).
 Depuis la 1.7.0 le manifeste a deux installateurs (`Scope: user` et `Scope: machine`) :
 `winget install YOUNES-2-wq.CachyMonitor --scope machine` installe dans Program Files, ce
 qu'exige l'option PawnIO.

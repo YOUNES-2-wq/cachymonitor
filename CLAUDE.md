@@ -28,8 +28,9 @@ Pièges : une globale réécrite (`global X`) doit rester dans le module qui la 
   graphe, et on croyait la manette non reconnue). Ne pas le remettre. L'ancien réglage `compact`
   est lu une fois (`_leave_compact_size` : taille normale, recentrée) puis effacé. Limite connue
   (revue du 22/12/2026) : sur un petit écran (1080p à 125 %), la fenêtre par défaut (951 px de
-  haut au minimum) dépasse ; il faut décocher des cartes, à résoudre plus tard. Prochaine version winget : retirer
-  « mode compact » de la description française.
+  haut au minimum) dépasse ; il faut décocher des cartes, à résoudre plus tard.
+  Release v1.9.1 publiée le 22/12/2026 (SHA256 108A8A46...9F5650), testée installée par Younes
+  (eFootball sans Afterburner).
 - Reste : fenêtre plus haute que 1080 px avec les Options ouvertes (déjà vrai en 1.7.1) ;
   sans PawnIO ni Afterburner, en administrateur, le repli ACPI peut afficher une température
   CPU fausse (17 °C vu le 25/11/2026).
@@ -54,8 +55,9 @@ Younes (GitHub `YOUNES-2-wq`) : gamer, **pas développeur**. Toujours répondre
 
 ## Distribution
 - **winget** `YOUNES-2-wq.CachyMonitor` — **1.7.1 fusionnée** (#485890, 21/11/2026) ; **1.8.0 fusionnée** le
-  25/11/2026 : [#489236](https://github.com/microsoft/winget-pkgs/pull/489236) ; **1.9.0 soumise** le 16/12/2026 :
-  [#508255](https://github.com/microsoft/winget-pkgs/pull/508255), en attente (deux installateurs,
+  25/11/2026 : [#489236](https://github.com/microsoft/winget-pkgs/pull/489236) ; **1.9.0 fusionnée** le 16/12/2026 :
+  [#508255](https://github.com/microsoft/winget-pkgs/pull/508255) ; **1.9.1 soumise** le 22/12/2026 :
+  [#514708](https://github.com/microsoft/winget-pkgs/pull/514708), en attente (deux installateurs,
   `Scope: user` et `Scope: machine` avec `/ALLUSERS`). Manifestes dans `packaging/winget/manifests`,
   procédure dans `packaging/winget/README.md`. Pour la version suivante : PARTIR du manifeste
   publié (`gh api repos/microsoft/winget-pkgs/contents/manifests/y/YOUNES-2-wq/CachyMonitor/<v>/...`),
