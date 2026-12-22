@@ -18,6 +18,13 @@ Or **[download the Windows installer (CachyMonitor-Setup.exe)](https://github.co
 > Independent community project, made by a CachyOS user. **Not affiliated with the
 > official CachyOS team**; the name is just a nod to the distribution.
 
+[![CachyMonitor video: a gaming desk with the game on the main screen and CachyMonitor on the second one](docs/video-preview.webp)](docs/cachymonitor-video.mp4)
+
+**[Watch the full video with sound (46 s)](docs/cachymonitor-video.mp4)**
+
+*3D scene made for the video: the game is fictional, the CachyMonitor window is the real interface
+replaying values close to those measured in a real game.*
+
 ![CachyMonitor, Claude theme, during a game](docs/theme-claude.png)
 
 *Claude theme during a game: CPU / GPU / RAM / VRAM gauges with temperatures and trend graphs,
