@@ -40,9 +40,7 @@ Moniteur système léger : **CPU, GPU, RAM, VRAM, températures et FPS**, avec g
 
 > ℹ️ Projet communautaire indépendant, créé par un utilisateur de CachyOS. **Non affilié à l'équipe officielle de CachyOS** — le nom traduit simplement l'affection pour la distribution.
 
-[![Vidéo de CachyMonitor : un bureau de joueur, le jeu sur l'écran principal et CachyMonitor sur le deuxième](docs/video-preview.webp)](docs/cachymonitor-video.mp4)
-
-**[Voir la vidéo complète avec le son (46 s, en anglais)](docs/cachymonitor-video.mp4)**
+https://github.com/user-attachments/assets/0da15dbe-b6e3-4587-b7b9-47aeafe0e9c5
 
 *Scène 3D faite pour la vidéo : le jeu est inventé, la fenêtre de CachyMonitor est la vraie interface,
 qui rejoue des valeurs proches de celles mesurées dans un vrai jeu.*
